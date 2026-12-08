@@ -17,7 +17,6 @@
 		onFileUpload?: (files: File[]) => void;
 		onSend?: (message: string, files?: ChatUploadedFile[]) => Promise<boolean>;
 		onStop?: () => void;
-		onSystemPromptAdd?: (draft: { message: string; files: ChatUploadedFile[] }) => void;
 		uploadedFiles?: ChatUploadedFile[];
 	}
 
@@ -29,7 +28,6 @@
 		onFileUpload,
 		onSend,
 		onStop,
-		onSystemPromptAdd,
 		uploadedFiles = $bindable([])
 	}: Props = $props();
 
@@ -45,21 +43,40 @@
 
 		if (!formEl) return;
 
+		// Every write restyles the whole conversation, so it happens only when the rounded height
+		// changes, on the chat screen around the last assistant message that reads it, and in the
+		// next frame: written from this observer, the stick-to-bottom's observer reading the page
+		// height right after would force that restyle and a layout on the spot
+		const heightTarget = formEl.closest<HTMLElement>('.chat-screen') ?? document.documentElement;
+
+		let heightFrame: number | null = null;
+		let lastFormHeight = -1;
+
 		const updateHeight = () => {
+			heightFrame = null;
+
 			const height = Math.round(formEl.getBoundingClientRect().height);
 
-			document.documentElement.style.setProperty('--chat-form-height', `${height}px`);
+			if (height === lastFormHeight) return;
+
+			lastFormHeight = height;
+			heightTarget.style.setProperty('--chat-form-height', `${height}px`);
 		};
 
 		updateHeight();
 
-		const resizeObserver = new ResizeObserver(updateHeight);
+		const resizeObserver = new ResizeObserver(() => {
+			heightFrame ??= requestAnimationFrame(updateHeight);
+		});
 
 		resizeObserver.observe(formEl);
 
 		return () => {
 			resizeObserver.disconnect();
-			document.documentElement.style.removeProperty('--chat-form-height');
+
+			if (heightFrame !== null) cancelAnimationFrame(heightFrame);
+
+			heightTarget.style.removeProperty('--chat-form-height');
 		};
 	});
 	let hasLoadingAttachments = $derived(uploadedFiles.some((f) => f.isLoading));
@@ -111,16 +128,10 @@
 		}
 	}
 
-	// With system messages hidden in the conversation there is nothing to edit in place, so the
-	// form itself turns into the system message editor
+	// The form itself turns into the system message editor, whether or not the conversation
+	// shows its system message
 
 	function handleSystemPromptClick() {
-		if (settingsStore.config[SETTINGS_KEYS.SHOW_SYSTEM_MESSAGE] ?? true) {
-			onSystemPromptAdd?.({ files: uploadedFiles, message });
-
-			return;
-		}
-
 		const existing = conversationsStore.activeMessages.find((m) => m.role === MessageRole.SYSTEM);
 
 		stashedDraft = { files: uploadedFiles, message };
@@ -231,6 +242,7 @@
 		onSystemPromptClick={handleSystemPromptClick}
 		onUploadedFileRemove={handleUploadedFileRemove}
 		placeholder={isSystemMode ? 'System message...' : undefined}
+		showBackgroundTasks
 		singleRow={settingsStore.config[SETTINGS_KEYS.SINGLE_ROW_CHAT_FORM] !== false}
 		systemMode={isSystemMode}
 	/>
