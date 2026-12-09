@@ -196,6 +196,7 @@ static const std::map<llm_arch, const char *> LLM_ARCH_NAMES = {
     { LLM_ARCH_HNX0XV3_2,        "hnx0xv3-2"        },
     { LLM_ARCH_HNX0XV3_3,        "hnx0xv3-3"        },
     { LLM_ARCH_HNX0XV2,          "hnx0xv2"          },
+    { LLM_ARCH_HNX0XV4,          "hnx0xv4"          },
     { LLM_ARCH_UNKNOWN,          "(unknown)"        },
 };
 
@@ -572,6 +573,15 @@ static const std::map<llm_tensor, const char *> LLM_TENSOR_NAMES = {
     { LLM_TENSOR_HNX_INJECT_SCALE, "inject_scale" },
     { LLM_TENSOR_HNX_LOOP_EMBD, "loop_embd" },
     { LLM_TENSOR_HNX_TOOL_GATE, "tool_gate" },
+    { LLM_TENSOR_HNX_SSM_ERASE, "blk.%d.ssm_erase" },
+    { LLM_TENSOR_HNX_SSM_WRITE, "blk.%d.ssm_write" },
+    { LLM_TENSOR_HNX_ENGRAM_TABLE, "blk.%d.engram_table" },
+    { LLM_TENSOR_HNX_ENGRAM_KEY, "blk.%d.engram_key" },
+    { LLM_TENSOR_HNX_ENGRAM_VALUE, "blk.%d.engram_value" },
+    { LLM_TENSOR_HNX_ENGRAM_H_NORM, "blk.%d.engram_h_norm" },
+    { LLM_TENSOR_HNX_ENGRAM_K_NORM, "blk.%d.engram_k_norm" },
+    { LLM_TENSOR_HNX_ENGRAM_V_NORM, "blk.%d.engram_v_norm" },
+    { LLM_TENSOR_HNX_ENGRAM_CONV, "blk.%d.engram_conv" },
     { LLM_TENSOR_TOKEN_EMBD,                             "token_embd" },
     { LLM_TENSOR_OUTPUT_NORM,                            "output_norm" },
     { LLM_TENSOR_OUTPUT_NORM_LFM2,                       "token_embd_norm" }, // fix for wrong tensor name
@@ -1030,6 +1040,15 @@ static const std::map<llm_tensor, llm_tensor_info> LLM_TENSOR_INFOS = {
     {LLM_TENSOR_HNX_INJECT_SCALE, {LLM_TENSOR_LAYER_OUTPUT, GGML_OP_MUL}},
     {LLM_TENSOR_HNX_LOOP_EMBD, {LLM_TENSOR_LAYER_OUTPUT, GGML_OP_ADD}},
     {LLM_TENSOR_HNX_TOOL_GATE, {LLM_TENSOR_LAYER_OUTPUT, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_HNX_SSM_ERASE, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_HNX_SSM_WRITE, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_HNX_ENGRAM_TABLE, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_GET_ROWS}},
+    {LLM_TENSOR_HNX_ENGRAM_KEY, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_HNX_ENGRAM_VALUE, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_HNX_ENGRAM_H_NORM, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_HNX_ENGRAM_K_NORM, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_HNX_ENGRAM_V_NORM, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_HNX_ENGRAM_CONV, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
     {LLM_TENSOR_TOKEN_EMBD,                 {LLM_TENSOR_LAYER_INPUT,     GGML_OP_GET_ROWS}},
     {LLM_TENSOR_POS_EMBD,                   {LLM_TENSOR_LAYER_INPUT,     GGML_OP_GET_ROWS}},
     {LLM_TENSOR_TOKEN_TYPES,                {LLM_TENSOR_LAYER_INPUT,     GGML_OP_GET_ROWS}},
@@ -1540,6 +1559,7 @@ bool llm_arch_is_recurrent(const llm_arch & arch) {
 }
 
 bool llm_arch_is_hybrid(const llm_arch & arch) {
+    if (arch == LLM_ARCH_HNX0XV4) { return true; }   // GGML_HNX_ARCH_HYBRID
     switch (arch) {
         case LLM_ARCH_JAMBA:
         case LLM_ARCH_FALCON_H1:

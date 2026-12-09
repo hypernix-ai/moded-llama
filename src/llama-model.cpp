@@ -1,6 +1,9 @@
 #include "llama-model.h"
 llama_model * llama_hnx_new_model(const struct llama_model_params & params);   // GGML_HNX_ARCH_DECL
 llama_model * llama_hnx0xv2_new_model(const struct llama_model_params & params);
+llama_model * llama_hnx0xv4_new_model(const struct llama_model_params & params);
+llama_memory_i * llama_hnx0xv4_create_memory(const llama_model & model, const llama_memory_params & params,
+                                             const llama_cparams & cparams);
 
 #include "llama-arch.h"
 #include "llama-ext.h"
@@ -184,6 +187,8 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
             return llama_hnx_new_model(params);
         case LLM_ARCH_HNX0XV2:
             return llama_hnx0xv2_new_model(params);
+        case LLM_ARCH_HNX0XV4:
+            return llama_hnx0xv4_new_model(params);
         case LLM_ARCH_MAMBA:
             return new llama_model_mamba(params);
         case LLM_ARCH_MAMBA2:
@@ -3153,6 +3158,9 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params, 
     switch (arch) {
         // Models that need specific instantiation should be handled in the
         // switch statement
+        case LLM_ARCH_HNX0XV4:   // GGML_HNX_ARCH_MEMORY
+            res = llama_hnx0xv4_create_memory(*this, params, cparams);
+            break;
         case LLM_ARCH_BERT:
         case LLM_ARCH_JINA_BERT_V2:
         case LLM_ARCH_JINA_BERT_V3:
@@ -4123,6 +4131,8 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
         case LLM_ARCH_HNX0XV3_2:
         case LLM_ARCH_HNX0XV3_3:
             return LLAMA_ROPE_TYPE_NONE;   // the graph applies its own (NeoX) rotation
+        case LLM_ARCH_HNX0XV4:
+            return LLAMA_ROPE_TYPE_NORM;   // V4 rotates adjacent pairs
         // all model arches should be listed explicitly here
         case LLM_ARCH_UNKNOWN:
             GGML_ABORT("unknown architecture");
