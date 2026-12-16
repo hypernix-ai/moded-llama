@@ -1,5 +1,6 @@
 #include "llama-context.h"
 uint32_t llama_hnx_graph_max_nodes(const llama_model & model, uint32_t n_ctx, uint32_t n_seq_max);   // GGML_HNX_ARCH_NODES_DECL
+uint32_t llama_hnx0xv4_1_graph_max_nodes(const llama_model & model, uint32_t n_ctx, uint32_t n_seq_max);
 
 #include "ggml.h"
 #include "llama-arch.h"
@@ -2939,6 +2940,9 @@ uint32_t llama_context::graph_max_nodes() const {
     uint32_t res = std::max<uint32_t>(1024u, model.graph_nodes_per_tensor()*model.n_tensors());
     if (model.arch == LLM_ARCH_HNX0XV3 || model.arch == LLM_ARCH_HNX0XV3_2 || model.arch == LLM_ARCH_HNX0XV3_3) {   // GGML_HNX_ARCH_NODE_BUDGET
         res = std::max(res, llama_hnx_graph_max_nodes(model, cparams.n_ctx, cparams.n_seq_max));
+    }
+    if (model.arch == LLM_ARCH_HNX0XV4_1) {
+        res = std::max(res, llama_hnx0xv4_1_graph_max_nodes(model, cparams.n_ctx, cparams.n_seq_max));
     }
     for (const auto & lora : model.loras) {
         res += lora->get_n_nodes();

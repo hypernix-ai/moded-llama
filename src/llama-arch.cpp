@@ -197,6 +197,7 @@ static const std::map<llm_arch, const char *> LLM_ARCH_NAMES = {
     { LLM_ARCH_HNX0XV3_3,        "hnx0xv3-3"        },
     { LLM_ARCH_HNX0XV2,          "hnx0xv2"          },
     { LLM_ARCH_HNX0XV4,          "hnx0xv4"          },
+    { LLM_ARCH_HNX0XV4_1,        "hnx0xv4-1"        },
     { LLM_ARCH_UNKNOWN,          "(unknown)"        },
 };
 
@@ -1545,6 +1546,7 @@ const llm_tensor_info & llm_tensor_info_for(llm_tensor tensor) {
 
 bool llm_arch_is_recurrent(const llm_arch & arch) {
     if (arch == LLM_ARCH_HNX0XV3 || arch == LLM_ARCH_HNX0XV3_2 || arch == LLM_ARCH_HNX0XV3_3) { return true; }   // GGML_HNX_ARCH_RECURRENT
+    if (arch == LLM_ARCH_HNX0XV4_1) { return true; }   // V4.1 keeps its token history, as V3 does
     switch (arch) {
         case LLM_ARCH_MAMBA:
         case LLM_ARCH_MAMBA2:

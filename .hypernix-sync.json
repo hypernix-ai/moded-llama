@@ -1,7 +1,7 @@
 {
   "llama_ref": "b13132",
   "hypernix_repo": "trail-b1az3r/HyperNix-pip",
-  "hypernix_commit": "a0f4bae3f008854b3d33f699c7aadfd9e8b1d015",
+  "hypernix_commit": "a4b61c7ea63f6199c2e55a856cc9c46f1e5c173b",
   "native_path": "native/ggml-hnx",
-  "native_tree": "a2b0e167e814f0f710b6f78b8d6ba915b0f782d8"
+  "native_tree": "4746806d14cc1552595e3295f047339bfd042d43"
 }

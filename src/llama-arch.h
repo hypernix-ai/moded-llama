@@ -201,6 +201,7 @@ enum llm_arch {
     LLM_ARCH_HNX0XV3_3,
     LLM_ARCH_HNX0XV2,
     LLM_ARCH_HNX0XV4,
+    LLM_ARCH_HNX0XV4_1,
     LLM_ARCH_UNKNOWN,
 };
 

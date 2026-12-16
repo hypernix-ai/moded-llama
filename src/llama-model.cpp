@@ -4,6 +4,7 @@ llama_model * llama_hnx0xv2_new_model(const struct llama_model_params & params);
 llama_model * llama_hnx0xv4_new_model(const struct llama_model_params & params);
 llama_memory_i * llama_hnx0xv4_create_memory(const llama_model & model, const llama_memory_params & params,
                                              const llama_cparams & cparams);
+llama_model * llama_hnx0xv4_1_new_model(const struct llama_model_params & params);
 
 #include "llama-arch.h"
 #include "llama-ext.h"
@@ -188,6 +189,8 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
             return llama_hnx0xv2_new_model(params);
         case LLM_ARCH_HNX0XV4:
             return llama_hnx0xv4_new_model(params);
+        case LLM_ARCH_HNX0XV4_1:
+            return llama_hnx0xv4_1_new_model(params);
         case LLM_ARCH_MAMBA:
             return new llama_model_mamba(params);
         case LLM_ARCH_MAMBA2:
@@ -4058,6 +4061,8 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
             return LLAMA_ROPE_TYPE_NONE;   // the graph applies its own (NeoX) rotation
         case LLM_ARCH_HNX0XV4:
             return LLAMA_ROPE_TYPE_NORM;   // V4 rotates adjacent pairs
+        case LLM_ARCH_HNX0XV4_1:
+            return LLAMA_ROPE_TYPE_NONE;   // the graph rotates each attention type its own way
         // all model arches should be listed explicitly here
         case LLM_ARCH_UNKNOWN:
             GGML_ABORT("unknown architecture");
