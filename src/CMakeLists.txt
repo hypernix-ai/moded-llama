@@ -59,6 +59,9 @@ set_target_properties(llama PROPERTIES
     UNITY_BUILD_BATCH_SIZE 16
 )
 
+# HyperNix model files stay out of the unity batches   (GGML_HNX_ARCH_UNITY)
+set_source_files_properties(models/hnx0xv2.cpp models/hnx0xv3.cpp models/hnx0xv4.cpp models/hnx0xv4_1.cpp
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 # exclude non-model sources from unity build
 set_source_files_properties(${LLAMA_CORE_SOURCES} ../include/llama.h unicode.h
     PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)

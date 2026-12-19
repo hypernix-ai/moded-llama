@@ -3073,6 +3073,9 @@ ggml_tensor * llama_model::get_rope_factors(const llama_cparams & cparams, int i
 }
 
 llama_memory_i * llama_model::create_memory(const llama_memory_params & params, const llama_cparams & cparams) const {
+    if (arch == LLM_ARCH_HNX0XV4) {   // GGML_HNX_ARCH_MEMORY
+        return llama_hnx0xv4_create_memory(*this, params, cparams);
+    }
     llama_memory_i * res;
 
     // the non-causal LFM2 and LFM3 decision graphs read the whole prompt in one batch, nothing is kept
@@ -3086,9 +3089,6 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params, 
     switch (arch) {
         // Models that need specific instantiation should be handled in the
         // switch statement
-        case LLM_ARCH_HNX0XV4:   // GGML_HNX_ARCH_MEMORY
-            res = llama_hnx0xv4_create_memory(*this, params, cparams);
-            break;
         case LLM_ARCH_BERT:
         case LLM_ARCH_JINA_BERT_V2:
         case LLM_ARCH_JINA_BERT_V3:
